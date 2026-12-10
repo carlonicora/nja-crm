@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/carlonicora/nja-crm/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+### ♻️ Chores
+
+* add the ESLint configuration the lint script uses ([8a22bdf](https://github.com/carlonicora/nja-crm/commit/8a22bdf03b3081f738feb01ff7bbc4335b5073ce))
+
 ## 1.0.0 (2026-12-10)
 
 ### 🚀 Features
