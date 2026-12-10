@@ -1,0 +1,364 @@
+{
+  "entities": {
+    "accounts": "{count, plural, =1 {Account} other {Accounts}}",
+    "contact-details": "{count, plural, =1 {Contact Detail} other {Contact Details}}",
+    "contactdetails": "{count, plural, =1 {Contact Detail} other {Contact Details}}",
+    "locations": "{count, plural, =1 {Location} other {Locations}}",
+    "opportunities": "{count, plural, =1 {Opportunity} other {Opportunities}}",
+    "persons": "{count, plural, =1 {Person} other {Persons}}",
+    "pipeline-stages": "{count, plural, =1 {Pipeline Stage} other {Pipeline Stages}}",
+    "pipelines": "{count, plural, =1 {Pipeline} other {Pipelines}}",
+    "pipelinestages": "{count, plural, =1 {Pipeline Stage} other {Pipeline Stages}}",
+    "suppliers": "{count, plural, =1 {Supplier} other {Suppliers}}"
+  },
+  "features": {
+    "account": {
+      "fields": {
+        "account_types": {
+          "label": "Roles",
+          "value": "{value, select, client {Client} supplier {Supplier} other {{value}}}"
+        },
+        "base_currency": {
+          "label": "Base Currency",
+          "placeholder": "Select currency"
+        },
+        "default_payment_terms": {
+          "label": "Default Payment Terms",
+          "placeholder": "Select payment terms"
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Enter description"
+        },
+        "image": {
+          "label": "Image"
+        },
+        "industry": {
+          "label": "Industry"
+        },
+        "legal_address": {
+          "label": "Legal Address",
+          "placeholder": "Enter legal_address"
+        },
+        "name": {
+          "error": "Name is required",
+          "label": "Name",
+          "placeholder": "Enter name"
+        },
+        "status": {
+          "label": "Status",
+          "placeholder": "Select status",
+          "value": "{value, select, lead {Lead} qualified_lead {Qualified Lead} prospect {Prospect} opportunity {Opportunity} negotiation {Negotiation} pending_contract {Pending Contract} onboarding {Onboarding} client {Client} inactive {Inactive} at_risk {At Risk} in_churn {In Churn} lost {Lost} churned {Churned} disqualified {Disqualified} blacklisted {Blacklisted} other {{value}}}"
+        },
+        "website": {
+          "label": "Website",
+          "placeholder": "Enter website"
+        }
+      },
+      "sections": {
+        "additional_information": "Additional Information",
+        "contact_details": "Contact Details"
+      }
+    },
+    "contactdetail": {
+      "fields": {
+        "contactDetailType": {
+          "label": "Type",
+          "placeholder": "Select type",
+          "value": "{value, select, email {Email} phone {Phone} mobile {Mobile} fax {Fax} linkedin {LinkedIn} other {Other}}"
+        },
+        "isPrimary": {
+          "label": "Is Primary",
+          "placeholder": "Enter is primary"
+        },
+        "label": {
+          "label": "Label",
+          "placeholder": "Enter label"
+        },
+        "value": {
+          "error": "Value is required",
+          "label": "Value",
+          "placeholder": "Enter value"
+        }
+      }
+    },
+    "location": {
+      "fields": {
+        "address": {
+          "error": "Address is required",
+          "label": "Address",
+          "placeholder": "Enter address"
+        },
+        "city": {
+          "label": "City",
+          "placeholder": "Enter city"
+        },
+        "country": {
+          "label": "Country",
+          "placeholder": "Enter country"
+        },
+        "country_code": {
+          "label": "Country Code",
+          "placeholder": "Enter country code"
+        },
+        "description": {
+          "label": "Description",
+          "placeholder": "Enter description"
+        },
+        "geolocation": {
+          "label": "Geolocation",
+          "placeholder": "Enter geolocation"
+        },
+        "is_primary": {
+          "label": "Primary",
+          "placeholder": "Enter is_primary"
+        },
+        "postcode": {
+          "label": "Postcode",
+          "placeholder": "Enter postcode"
+        },
+        "province": {
+          "label": "Province",
+          "placeholder": "Enter province"
+        },
+        "region": {
+          "label": "Region",
+          "placeholder": "Enter region"
+        },
+        "street": {
+          "label": "Street",
+          "placeholder": "Enter street"
+        },
+        "street_number": {
+          "label": "Street Number",
+          "placeholder": "Enter street number"
+        }
+      },
+      "relationships": {
+        "account": {
+          "label": "Account",
+          "placeholder": "Select account"
+        },
+        "person": {
+          "label": "Person",
+          "placeholder": "Select person"
+        }
+      }
+    },
+    "opportunity": {
+      "container": {
+        "expected_close": "Expected close",
+        "pipeline_stage": "Pipeline Stage",
+        "value": "Value"
+      },
+      "fields": {
+        "closed_date": {
+          "label": "Closed"
+        },
+        "expected_close_date": {
+          "label": "Expected Close"
+        },
+        "name": {
+          "label": "Name"
+        },
+        "notes": {
+          "label": "Notes",
+          "placeholder": "Enter notes"
+        },
+        "source": {
+          "label": "Source",
+          "placeholder": "Enter source"
+        },
+        "value": {
+          "label": "Value"
+        }
+      },
+      "relationships": {
+        "account": {
+          "error": "Account is required",
+          "label": "Account",
+          "placeholder": "Select account"
+        },
+        "person": {
+          "error": "At least one person is required",
+          "label": "Person"
+        },
+        "pipeline": {
+          "label": "Pipeline",
+          "placeholder": "Select pipeline..."
+        },
+        "pipelinestage": {
+          "error": "Pipeline Stage is required",
+          "label": "Pipeline Stage",
+          "placeholder": "Select pipeline stage"
+        }
+      },
+      "sections": {
+        "contacts": "Contacts",
+        "details": "Details"
+      },
+      "wizard": {
+        "add_person": "Add Person",
+        "create_account": "Create Account",
+        "create_new": "Create New",
+        "create_person": "Create Person",
+        "primary_contact": "Primary",
+        "select_account_first": "Select an account first to add contacts"
+      }
+    },
+    "person": {
+      "fields": {
+        "department": {
+          "label": "Department",
+          "placeholder": "Enter department"
+        },
+        "first_name": {
+          "error": "First Name is required",
+          "label": "First Name",
+          "placeholder": "Enter first_name"
+        },
+        "image": {
+          "label": "Image"
+        },
+        "last_name": {
+          "error": "Last Name is required",
+          "label": "Last Name",
+          "placeholder": "Enter last_name"
+        },
+        "name": {
+          "label": "Name"
+        },
+        "primaryEmail": {
+          "label": "Email"
+        },
+        "primaryPhone": {
+          "label": "Phone"
+        },
+        "role": {
+          "label": "Role"
+        },
+        "title": {
+          "label": "Title",
+          "options": ["Mr", "Mrs", "Ms", "Miss", "Dr", "Prof"],
+          "placeholder": "Select title"
+        }
+      },
+      "relationships": {
+        "account": {
+          "error": "Account is required",
+          "fields": {
+            "role": {
+              "label": "Role",
+              "placeholder": "Enter role"
+            }
+          },
+          "label": "Account",
+          "placeholder": "Select account"
+        }
+      },
+      "sections": {
+        "account": "Account",
+        "basic_information": "Basic Information",
+        "contact_details": "Contact Details",
+        "locations": "Locations",
+        "role_organization": "Role & Organization"
+      },
+      "wizard": {
+        "create_new": "Create new",
+        "select_existing": "Select existing",
+        "step_account": "Account",
+        "step_contact_details": "Contact Details",
+        "step_person": "Person Details"
+      }
+    },
+    "pipeline": {
+      "defaultStages": {
+        "lost": "Lost",
+        "meeting": "Meeting",
+        "negotiation": "Negotiation",
+        "proposal": "Proposal",
+        "qualification": "Qualification",
+        "won": "Won"
+      },
+      "fields": {
+        "currency": {
+          "label": "Currency",
+          "placeholder": "Select currency"
+        },
+        "name": {
+          "error": "Name is required",
+          "label": "Name",
+          "placeholder": "Enter name"
+        }
+      },
+      "labels": {
+        "estimated_value": "Estimated Value",
+        "opportunities_won": "Opportunities Won",
+        "sales": "Total Sales",
+        "sales_certainty": "Sales Certainty",
+        "value": "Pipeline Value"
+      },
+      "stages": {
+        "add": "Add Stage",
+        "count": "{count, plural, =1 {1 stage} other {# stages}}",
+        "empty": "No stages yet",
+        "opportunitiesPlaceholder": "Opportunities will appear here",
+        "title": "Stages"
+      }
+    },
+    "pipelinestage": {
+      "fields": {
+        "color": {
+          "error": "Color is required",
+          "label": "Color"
+        },
+        "is_final_stage": {
+          "label": "Is Final Stage?"
+        },
+        "is_lost": {
+          "label": "Lost"
+        },
+        "is_quoted": {
+          "label": "Proposal sent"
+        },
+        "is_won": {
+          "label": "Won"
+        },
+        "name": {
+          "error": "Name is required",
+          "label": "Name",
+          "placeholder": "Enter name"
+        },
+        "percentage": {
+          "label": "Percentage",
+          "placeholder": "Enter percentage (0-100)"
+        }
+      }
+    }
+  },
+  "generic": {
+    "days": "days",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading...",
+    "no": "No",
+    "relationships": {
+      "account": {
+        "label": "Account"
+      },
+      "person": {
+        "label": "Person"
+      },
+      "pipelineStage": {
+        "label": "Pipeline Stage"
+      }
+    },
+    "yes": "Yes",
+    "search": {
+      "no_results": "No results found"
+    },
+    "errors": {
+      "delete": "Deletion Error"
+    }
+  }
+}

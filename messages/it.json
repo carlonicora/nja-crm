@@ -1,0 +1,364 @@
+{
+  "entities": {
+    "accounts": "{count, plural, =1 {Account} other {Account}}",
+    "contact-details": "{count, plural, =1 {Contatto} other {Contatti}}",
+    "contactdetails": "{count, plural, =1 {Contatto} other {Contatti}}",
+    "locations": "{count, plural, =1 {Ubicazione} other {Ubicazioni}}",
+    "opportunities": "{count, plural, =1 {Opportunità} other {Opportunità}}",
+    "persons": "{count, plural, =1 {Persona} other {Persone}}",
+    "pipeline-stages": "{count, plural, =1 {Fase Pipeline} other {Fasi Pipeline}}",
+    "pipelines": "{count, plural, =1 {Pipeline} other {Pipeline}}",
+    "pipelinestages": "{count, plural, =1 {Fase Pipeline} other {Fasi Pipeline}}",
+    "suppliers": "{count, plural, =1 {Fornitore} other {Fornitori}}"
+  },
+  "features": {
+    "account": {
+      "fields": {
+        "account_types": {
+          "label": "Ruoli",
+          "value": "{value, select, client {Cliente} supplier {Fornitore} other {{value}}}"
+        },
+        "base_currency": {
+          "label": "Valuta Base",
+          "placeholder": "Seleziona la valuta"
+        },
+        "default_payment_terms": {
+          "label": "Termini di Pagamento Predefiniti",
+          "placeholder": "Seleziona i termini di pagamento"
+        },
+        "description": {
+          "label": "Descrizione",
+          "placeholder": "Inserisci la descrizione"
+        },
+        "image": {
+          "label": "Immagine"
+        },
+        "industry": {
+          "label": "Settore"
+        },
+        "legal_address": {
+          "label": "Indirizzo Legale",
+          "placeholder": "Inserisci l'indirizzo legale"
+        },
+        "name": {
+          "error": "Il nome è obbligatorio",
+          "label": "Nome",
+          "placeholder": "Inserisci il nome"
+        },
+        "status": {
+          "label": "Stato",
+          "placeholder": "Seleziona lo stato",
+          "value": "{value, select, lead {Lead} qualified_lead {Lead Qualificato} prospect {Prospect} opportunity {Opportunità} negotiation {Negoziazione} pending_contract {In Attesa di Contratto} onboarding {Onboarding} client {Cliente} inactive {Inattivo} at_risk {A Rischio} in_churn {In Abbandono} lost {Perso} churned {Abbandonato} disqualified {Squalificato} blacklisted {In Blacklist} other {{value}}}"
+        },
+        "website": {
+          "label": "Sito Web",
+          "placeholder": "Inserisci il sito web"
+        }
+      },
+      "sections": {
+        "additional_information": "Informazioni Aggiuntive",
+        "contact_details": "Dettagli Contatto"
+      }
+    },
+    "contactdetail": {
+      "fields": {
+        "contactDetailType": {
+          "label": "Tipo",
+          "placeholder": "Seleziona il tipo",
+          "value": "{value, select, email {Email} phone {Telefono} mobile {Cellulare} fax {Fax} linkedin {LinkedIn} other {Altro}}"
+        },
+        "isPrimary": {
+          "label": "Primario",
+          "placeholder": "Inserisci il valore primario"
+        },
+        "label": {
+          "label": "Etichetta",
+          "placeholder": "Inserisci l'etichetta"
+        },
+        "value": {
+          "error": "Il valore è obbligatorio",
+          "label": "Valore",
+          "placeholder": "Inserisci il valore"
+        }
+      }
+    },
+    "location": {
+      "fields": {
+        "address": {
+          "error": "L'indirizzo è obbligatorio",
+          "label": "Indirizzo",
+          "placeholder": "Inserisci l'indirizzo"
+        },
+        "city": {
+          "label": "Città",
+          "placeholder": "Inserisci la città"
+        },
+        "country": {
+          "label": "Paese",
+          "placeholder": "Inserisci il paese"
+        },
+        "country_code": {
+          "label": "Codice Paese",
+          "placeholder": "Inserisci il codice paese"
+        },
+        "description": {
+          "label": "Descrizione",
+          "placeholder": "Inserisci la descrizione"
+        },
+        "geolocation": {
+          "label": "Geolocalizzazione",
+          "placeholder": "Inserisci la geolocalizzazione"
+        },
+        "is_primary": {
+          "label": "Primario",
+          "placeholder": "Inserisci il valore primario"
+        },
+        "postcode": {
+          "label": "CAP",
+          "placeholder": "Inserisci il CAP"
+        },
+        "province": {
+          "label": "Provincia",
+          "placeholder": "Inserisci la provincia"
+        },
+        "region": {
+          "label": "Regione",
+          "placeholder": "Inserisci la regione"
+        },
+        "street": {
+          "label": "Via",
+          "placeholder": "Inserisci la via"
+        },
+        "street_number": {
+          "label": "Numero Civico",
+          "placeholder": "Inserisci il numero civico"
+        }
+      },
+      "relationships": {
+        "account": {
+          "label": "Account",
+          "placeholder": "Seleziona account"
+        },
+        "person": {
+          "label": "Persona",
+          "placeholder": "Seleziona la persona"
+        }
+      }
+    },
+    "opportunity": {
+      "container": {
+        "expected_close": "Chiusura prevista",
+        "pipeline_stage": "Fase Pipeline",
+        "value": "Valore"
+      },
+      "fields": {
+        "closed_date": {
+          "label": "Chiuso"
+        },
+        "expected_close_date": {
+          "label": "Chiusura Prevista"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "notes": {
+          "label": "Note",
+          "placeholder": "Inserisci le note"
+        },
+        "source": {
+          "label": "Fonte",
+          "placeholder": "Inserisci l'origine"
+        },
+        "value": {
+          "label": "Valore"
+        }
+      },
+      "relationships": {
+        "account": {
+          "error": "L'account è obbligatorio",
+          "label": "Account",
+          "placeholder": "Seleziona account"
+        },
+        "person": {
+          "error": "È richiesta almeno una persona",
+          "label": "Persona"
+        },
+        "pipeline": {
+          "label": "Pipeline",
+          "placeholder": "Seleziona la pipeline..."
+        },
+        "pipelinestage": {
+          "error": "La fase pipeline è obbligatoria",
+          "label": "Fase Pipeline",
+          "placeholder": "Seleziona la fase pipeline"
+        }
+      },
+      "sections": {
+        "contacts": "Contatti",
+        "details": "Dettagli"
+      },
+      "wizard": {
+        "add_person": "Aggiungi Persona",
+        "create_account": "Crea Account",
+        "create_new": "Crea Nuovo",
+        "create_person": "Crea Persona",
+        "primary_contact": "Primario",
+        "select_account_first": "Seleziona prima un account per aggiungere contatti"
+      }
+    },
+    "person": {
+      "fields": {
+        "department": {
+          "label": "Reparto",
+          "placeholder": "Inserisci il reparto"
+        },
+        "first_name": {
+          "error": "Il nome è obbligatorio",
+          "label": "Nome",
+          "placeholder": "Inserisci il nome"
+        },
+        "image": {
+          "label": "Immagine"
+        },
+        "last_name": {
+          "error": "Il cognome è obbligatorio",
+          "label": "Cognome",
+          "placeholder": "Inserisci il cognome"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "primaryEmail": {
+          "label": "Email"
+        },
+        "primaryPhone": {
+          "label": "Telefono"
+        },
+        "role": {
+          "label": "Ruolo"
+        },
+        "title": {
+          "label": "Titolo",
+          "options": ["Sig.", "Sig.ra", "Sig.na", "Sig.na", "Dott.", "Prof."],
+          "placeholder": "Seleziona il titolo"
+        }
+      },
+      "relationships": {
+        "account": {
+          "error": "L'account è obbligatorio",
+          "fields": {
+            "role": {
+              "label": "Ruolo",
+              "placeholder": "Inserisci il ruolo"
+            }
+          },
+          "label": "Account",
+          "placeholder": "Seleziona account"
+        }
+      },
+      "sections": {
+        "account": "Account",
+        "basic_information": "Informazioni Base",
+        "contact_details": "Dettagli Contatto",
+        "locations": "Ubicazioni",
+        "role_organization": "Ruolo e Organizzazione"
+      },
+      "wizard": {
+        "create_new": "Crea nuovo",
+        "select_existing": "Seleziona esistente",
+        "step_account": "Account",
+        "step_contact_details": "Dettagli Contatto",
+        "step_person": "Dettagli Persona"
+      }
+    },
+    "pipeline": {
+      "defaultStages": {
+        "lost": "Perso",
+        "meeting": "Incontro",
+        "negotiation": "Negoziazione",
+        "proposal": "Proposta",
+        "qualification": "Qualificazione",
+        "won": "Vinto"
+      },
+      "fields": {
+        "currency": {
+          "label": "Valuta",
+          "placeholder": "Seleziona la valuta"
+        },
+        "name": {
+          "error": "Il nome è obbligatorio",
+          "label": "Nome",
+          "placeholder": "Inserisci il nome"
+        }
+      },
+      "labels": {
+        "estimated_value": "Valore Stimato",
+        "opportunities_won": "Opportunità Vinte",
+        "sales": "Vendite Totali",
+        "sales_certainty": "Certezza di Vendita",
+        "value": "Valore Pipeline"
+      },
+      "stages": {
+        "add": "Aggiungi Fase",
+        "count": "{count, plural, =1 {1 fase} other {# fasi}}",
+        "empty": "Nessuna fase ancora",
+        "opportunitiesPlaceholder": "Le opportunità appariranno qui",
+        "title": "Fasi"
+      }
+    },
+    "pipelinestage": {
+      "fields": {
+        "color": {
+          "error": "Il colore è obbligatorio",
+          "label": "Colore"
+        },
+        "is_final_stage": {
+          "label": "È la fase finale?"
+        },
+        "is_lost": {
+          "label": "Perso"
+        },
+        "is_quoted": {
+          "label": "Proposta inviata"
+        },
+        "is_won": {
+          "label": "Vinto"
+        },
+        "name": {
+          "error": "Il nome è obbligatorio",
+          "label": "Nome",
+          "placeholder": "Inserisci il nome"
+        },
+        "percentage": {
+          "label": "Percentuale",
+          "placeholder": "Inserisci la percentuale (0-100)"
+        }
+      }
+    }
+  },
+  "generic": {
+    "days": "giorni",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "loading": "Caricamento...",
+    "no": "No",
+    "relationships": {
+      "account": {
+        "label": "Account"
+      },
+      "person": {
+        "label": "Persona"
+      },
+      "pipelineStage": {
+        "label": "Fase Pipeline"
+      }
+    },
+    "yes": "Sì",
+    "search": {
+      "no_results": "Nessun risultato trovato"
+    },
+    "errors": {
+      "delete": "Errore di Eliminazione"
+    }
+  }
+}
