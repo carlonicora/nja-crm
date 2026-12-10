@@ -1,6 +1,6 @@
 {
   "name": "@carlonicora/nja-crm",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "CRM for nestjs-neo4jsonapi + nextjs-jsonapi apps: accounts, persons, locations, contact details, pipelines and opportunities",
   "author": "Carlo Nicora",
   "license": "GPL-3.0-or-later",
