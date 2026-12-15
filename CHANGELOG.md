@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/carlonicora/nja-crm/compare/v1.0.1...v1.0.2) (2026-12-15)
+
+### 🚨 Tests
+
+* the repository specs mock the two SecurityService methods the scoped-path enforcement adds and expect the parenthesised company predicate ([01a6ca7](https://github.com/carlonicora/nja-crm/commit/01a6ca7c622c07d7d07b19c00440763d5860547e))
+
 ## [1.0.1](https://github.com/carlonicora/nja-crm/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 ### ♻️ Chores
