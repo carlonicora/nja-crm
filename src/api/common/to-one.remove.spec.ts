@@ -56,7 +56,10 @@ function neo4j() {
   } as unknown as Neo4jService & { writeOne: ReturnType<typeof vi.fn> };
 }
 
-const security = {} as SecurityService;
+const security = {
+  recordAccess: ({ label }: { label: string }) => `/*rbac:${label}*/ true`,
+  recordAccessApplies: () => false,
+} as unknown as SecurityService;
 const cls = { get: vi.fn() } as unknown as ClsService;
 const embedder = {} as EmbedderService;
 
