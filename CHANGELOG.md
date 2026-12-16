@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/carlonicora/nja-crm/compare/v1.0.2...v1.0.3) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* account and person saves keep their contact details and locations, a new person keeps the locations picked in the wizard, and an opportunity edit keeps its account and contacts; a check fails when a web key, a request format and a relationship name disagree ([e00a2b3](https://github.com/carlonicora/nja-crm/commit/e00a2b33054daf592c1696a695e104b84b5cbd73))
+
 ## [1.0.2](https://github.com/carlonicora/nja-crm/compare/v1.0.1...v1.0.2) (2026-12-15)
 
 ### 🚨 Tests
