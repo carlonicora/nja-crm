@@ -122,6 +122,15 @@ export function buildAccountDescriptor(config: CrmModuleConfig): CrmDescriptor<A
 
     computed: {},
 
+    /**
+     * Links written by their own path, never by a full update (PUT): contactdetails by
+     * `AccountService.addContactDetail` (POST accounts/:id/contact-details/:id); locations by the location's own
+     * `account` link.
+     * A PUT replaces every relationship it is allowed to write and treats one missing from the body as
+     * empty, so without `immutable` a PUT carrying only attributes deleted them.
+     * `immutable` still lets create, addToRelationship / removeFromRelationship and findByRelated work;
+     * `readOnly` would not.
+     */
     relationships: {
       contactDetail: {
         model: contactDetailMeta,
@@ -131,6 +140,7 @@ export function buildAccountDescriptor(config: CrmModuleConfig): CrmDescriptor<A
         required: false,
         dtoKey: "contactdetails",
         description: text.relationship("contactDetail"),
+        immutable: true,
       },
       location: {
         model: locationMeta,
@@ -140,6 +150,7 @@ export function buildAccountDescriptor(config: CrmModuleConfig): CrmDescriptor<A
         required: false,
         dtoKey: "locations",
         description: text.relationship("location"),
+        immutable: true,
       },
       ...configuredRelationships(config.relationships?.account, config.descriptions?.account),
     },

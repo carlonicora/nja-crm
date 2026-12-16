@@ -135,7 +135,7 @@ export class Person extends AbstractApiData implements PersonInterface {
       };
     }
     if (data.contactDetailIds && data.contactDetailIds.length > 0) {
-      response.data.relationships.contactDetail = {
+      response.data.relationships.contactdetails = {
         data: data.contactDetailIds.map((id) => ({
           type: CrmModules.ContactDetail.name,
           id,
@@ -143,7 +143,7 @@ export class Person extends AbstractApiData implements PersonInterface {
       };
     }
     if (data.locationIds && data.locationIds.length > 0) {
-      response.data.relationships.location = {
+      response.data.relationships.locations = {
         data: data.locationIds.map((id) => ({
           type: CrmModules.Location.name,
           id,

@@ -2,6 +2,7 @@ import { Type } from "class-transformer";
 import { Equals, IsDefined, IsNotEmpty, IsOptional, IsString, IsUUID, ValidateNested } from "class-validator";
 import { AccountDTO } from "../../account/dtos/account.dto";
 import { ContactDetailDataListDTO } from "../../contact-detail/dtos/contact-detail.dto";
+import { LocationDataListDTO } from "../../location/dtos/location.dto";
 
 import { personMeta } from "../entities/person.meta";
 
@@ -57,6 +58,11 @@ export class PersonPostRelationshipsDTO {
   @IsOptional()
   @Type(() => ContactDetailDataListDTO)
   contactdetails?: ContactDetailDataListDTO;
+
+  @ValidateNested({ each: true })
+  @IsOptional()
+  @Type(() => LocationDataListDTO)
+  locations?: LocationDataListDTO;
 }
 
 export class PersonPostDataDTO {

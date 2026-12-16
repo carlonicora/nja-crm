@@ -252,6 +252,19 @@ describe("AccountRepository", () => {
     });
   });
 
+  describe("put keeps owned links", () => {
+    it("writes neither the contact details nor the locations when the body carries only attributes", async () => {
+      neo4jService.writeOne.mockResolvedValue(undefined);
+      neo4jService.validateExistingNodes.mockResolvedValue(undefined);
+
+      await repository.put({ id: TEST_IDS.accountId, name: "ACME" });
+
+      const query = (neo4jService.writeOne.mock.calls[0][0] as any).query as string;
+      expect(query).not.toContain("[rel:HAS_CONTACT_DETAIL]");
+      expect(query).not.toContain("[rel:MANAGED_BY]");
+    });
+  });
+
   describe("patch", () => {
     it("should partially update an existing account entity", async () => {
       neo4jService.writeOne.mockResolvedValue(undefined);

@@ -197,7 +197,7 @@ export class Account extends AbstractApiData implements AccountInterface {
     if (data.base_currency !== undefined) response.data.attributes.base_currency = data.base_currency;
 
     if (data.contactDetailIds && data.contactDetailIds.length > 0) {
-      response.data.relationships.contactDetail = {
+      response.data.relationships.contactdetails = {
         data: data.contactDetailIds.map((id) => ({
           type: CrmModules.ContactDetail.name,
           id,

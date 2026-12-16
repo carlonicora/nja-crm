@@ -9,9 +9,11 @@ import {
   IsUUID,
   ValidateNested,
 } from "class-validator";
+import { AccountDataDTO } from "../../account/dtos/account.dto";
 import { PipelineStageDataDTO } from "../../pipeline-stage/dtos/pipeline-stage.dto";
 
 import { opportunityMeta } from "../entities/opportunity.meta";
+import { OpportunityPersonsDataDTO } from "./opportunity.put.dto";
 
 export class OpportunityPatchAttributesDTO {
   @IsOptional()
@@ -40,6 +42,16 @@ export class OpportunityPatchAttributesDTO {
 }
 
 export class OpportunityPatchRelationshipsDTO {
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => AccountDataDTO)
+  account?: AccountDataDTO;
+
+  @ValidateNested()
+  @IsOptional()
+  @Type(() => OpportunityPersonsDataDTO)
+  persons?: OpportunityPersonsDataDTO;
+
   @ValidateNested()
   @IsOptional()
   @Type(() => PipelineStageDataDTO)

@@ -131,8 +131,9 @@ export function buildPersonDescriptor(config: CrmModuleConfig): CrmDescriptor<Pe
         required: false,
         dtoKey: "locations",
         description: text.relationship("location"),
-        // The location owns this link: it is written when a Location is created or updated. No person DTO
-        // carries `locations`, and a full update (PUT) treats a missing relationship as empty, so without
+        // Set by the person create (the wizard passes the locations it creates) and by the location's own
+        // `person` link (`location.ts:104-112`), which the location editor sends back. No person PUT or PATCH
+        // DTO carries `locations`, and a full update (PUT) treats a missing relationship as empty, so without
         // `immutable` every person edit detached its locations.
         immutable: true,
       },
