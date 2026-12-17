@@ -6,6 +6,7 @@ import { LocationService } from "../../data/LocationService";
 import AccountSelector from "../../../account/components/forms/AccountSelector";
 import PersonSelector from "../../../person/components/forms/PersonSelector";
 import { useI18nRouter } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
 import { getCrmUiConfig } from "../../../config/crm.ui.config";
 import { EditorSheet, FormInput, FormPlaceAutocomplete, FormTextarea } from "@carlonicora/nextjs-jsonapi/components";
 import type { PlaceSuggestion } from "@carlonicora/nextjs-jsonapi/components";
@@ -244,7 +245,10 @@ function LocationEditorInternal({
 }
 
 export default function LocationEditor(props: LocationEditorProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
   const action = props.location ? Action.Update : Action.Create;
+
+  if (!hasPermissionToModule({ module: CrmModules.Location, action: action, data: props.location })) return null;
 
   return <LocationEditorInternal {...props} />;
 }

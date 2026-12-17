@@ -12,6 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@carlonicora/nextjs-jsonapi/components";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
+import { CrmModules } from "../../../crm.registry";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -43,6 +46,10 @@ export function OpportunityPipelineStageSelect({
   const [isHovered, setIsHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const canUpdate = useCurrentUserContext().hasPermissionToModule({
+    module: CrmModules.Opportunity,
+    action: Action.Update,
+  });
 
   useEffect(() => {
     setCurrentStageId(pipelineStage.id);
@@ -50,6 +57,7 @@ export function OpportunityPipelineStageSelect({
   }, [pipelineStage]);
 
   useEffect(() => {
+    if (!canUpdate) return;
     if (stages.length > 0) return;
     if (!pipelineStage.pipeline?.id) return;
 
@@ -57,7 +65,7 @@ export function OpportunityPipelineStageSelect({
       pipelineId: pipelineStage.pipeline.id,
       fetchAll: true,
     }).then((result) => setStages(sortPipelineStages(result)));
-  }, [pipelineStage.pipeline?.id, stages.length]);
+  }, [canUpdate, pipelineStage.pipeline?.id, stages.length]);
 
   const handleMouseEnter = useCallback(() => {
     if (leaveTimeoutRef.current) {
@@ -112,6 +120,13 @@ export function OpportunityPipelineStageSelect({
     },
     [opportunityId, currentStageId, currentStage, stages, onStageChanged, t],
   );
+
+  if (!canUpdate)
+    return (
+      <div data-testid="opportunity-stage-readonly" className="flex h-7 w-52 items-center px-2 py-1.5 text-xs">
+        <StageLabel color={currentStage.color} name={currentStage.name} percentage={currentStage.percentage} />
+      </div>
+    );
 
   return (
     <div className="h-7 w-52" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>

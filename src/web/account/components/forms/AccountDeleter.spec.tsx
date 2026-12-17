@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const perms = vi.hoisted(() => ({ allowed: new Set<string>() })); // entries "<ModuleName>:<action>"
 const mocks = vi.hoisted(() => ({ props: undefined as any, remove: vi.fn() }));
 
 vi.mock("@carlonicora/nextjs-jsonapi/components", () => ({
@@ -10,7 +11,16 @@ vi.mock("@carlonicora/nextjs-jsonapi/components", () => ({
   },
 }));
 vi.mock("@carlonicora/nextjs-jsonapi/client", () => ({ usePageUrlGenerator: () => () => "/accounts" }));
-vi.mock("@carlonicora/nextjs-jsonapi/core", () => ({ Modules: { Account: { name: "accounts" } } }));
+vi.mock("@carlonicora/nextjs-jsonapi/core", async (orig) => ({
+  ...(await orig<typeof import("@carlonicora/nextjs-jsonapi/core")>()),
+  Modules: new Proxy({}, { get: (_t, key) => ({ name: String(key) }) }),
+}));
+vi.mock("@carlonicora/nextjs-jsonapi/contexts", () => ({
+  useCurrentUserContext: () => ({
+    company: { id: "c1" },
+    hasPermissionToModule: ({ module, action }: any) => perms.allowed.has(`${module.name}:${action}`),
+  }),
+}));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => `T(${key})` }));
 vi.mock("../../data/AccountService", () => ({ AccountService: { delete: mocks.remove } }));
 
@@ -28,6 +38,7 @@ const helpers: CrmUiConfig["helpers"] = {
 describe("AccountDeleter refusals", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    perms.allowed = new Set(["Account:delete"]);
     vi.stubGlobal(Symbol.for("nja-crm.ui") as unknown as string, undefined);
   });
 

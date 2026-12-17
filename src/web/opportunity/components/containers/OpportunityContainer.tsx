@@ -29,6 +29,8 @@ function OpportunityContainerInternal({ opportunity }: OpportunityContainerProps
         sectionKey: tab.key,
         label: tab.label(t as CrmTranslate),
         content: tab.content(opportunity),
+        modules: tab.modules,
+        action: tab.action,
       })),
   ];
 

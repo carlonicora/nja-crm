@@ -6,6 +6,8 @@ import { AccountService } from "../../data/AccountService";
 import { getCrmUiConfig } from "../../../config/crm.ui.config";
 import { CommonDeleter } from "@carlonicora/nextjs-jsonapi/components";
 import { usePageUrlGenerator } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 
 import { useTranslations } from "next-intl";
 
@@ -21,6 +23,7 @@ function AccountDeleterInternal({ account }: AccountDeleterProps) {
 
   return (
     <CommonDeleter
+      testId="account-delete"
       type={`accounts`}
       deleteFunction={async () => {
         try {
@@ -37,5 +40,9 @@ function AccountDeleterInternal({ account }: AccountDeleterProps) {
 }
 
 export default function AccountDeleter(props: AccountDeleterProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+
+  if (!hasPermissionToModule({ module: CrmModules.Account, action: Action.Delete, data: props.account })) return null;
+
   return <AccountDeleterInternal {...props} />;
 }

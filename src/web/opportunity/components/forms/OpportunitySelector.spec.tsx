@@ -45,6 +45,8 @@ describe("OpportunitySelector", () => {
     });
     expect(onChange).toHaveBeenCalledWith(undefined);
     expect(current!.getValues("opp")).toBeUndefined();
+    // A clear is the user's change: closing the editor must ask before discarding it.
+    expect(current!.getFieldState("opp").isDirty).toBe(true);
   });
 
   it("disabled: the trigger is disabled and opens nothing, and the value cannot be cleared", async () => {

@@ -9,9 +9,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@carlonicora/nextjs-jsonapi/components";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
+import { CrmModules } from "../../../crm.registry";
 import { AccountStatusOptions, isAccountStatus, type AccountStatus } from "../../../../shared";
 import { useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const EMPTY_VALUE = "__empty__";
 
@@ -55,6 +58,14 @@ export function AccountCrmStatusSelect({ accountId, status, onStatusChanged }: A
   const [isHovered, setIsHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const canUpdate = useCurrentUserContext().hasPermissionToModule({
+    module: CrmModules.Account,
+    action: Action.Update,
+  });
+
+  useEffect(() => {
+    setCurrentStatus(status ?? "");
+  }, [status]);
 
   const handleMouseEnter = useCallback(() => {
     if (leaveTimeoutRef.current) {
@@ -107,8 +118,27 @@ export function AccountCrmStatusSelect({ accountId, status, onStatusChanged }: A
 
   const statusLabel = currentStatus ? t("features.account.fields.status.value", { value: currentStatus }) : "—";
 
+  if (!canUpdate)
+    return (
+      <div
+        data-testid="account-crm-status"
+        data-status={currentStatus}
+        data-readonly="true"
+        className="flex h-7 w-40 items-center px-2 py-1.5 text-xs"
+      >
+        {currentStatus && <StatusLabel status={currentStatus} label={statusLabel} />}
+      </div>
+    );
+
   return (
-    <div className="h-7 w-40" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    <div
+      data-testid="account-crm-status"
+      data-status={currentStatus}
+      data-readonly="false"
+      className="h-7 w-40"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       {!isHovered && !isOpen ? (
         <div className="flex h-7 w-40 cursor-pointer items-center rounded-md border border-transparent px-2 py-1.5 text-xs/relaxed">
           {currentStatus && <StatusLabel status={currentStatus} label={statusLabel} />}

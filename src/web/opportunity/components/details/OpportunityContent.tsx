@@ -100,10 +100,14 @@ export function OpportunityContent({ opportunity }: OpportunityContentProps) {
             <AttributeElement title={t("features.opportunity.fields.source.label")} value={opportunity.source} />
           )}
           {DetailFields && <DetailFields key={refreshKey} record={opportunity} />}
-          <AttributeElement
-            title={t("features.opportunity.container.value")}
-            value={formatCurrency(opportunity.value)}
-          />
+          {opportunity.value !== undefined && (
+            <div data-testid="opportunity-detail-value">
+              <AttributeElement
+                title={t("features.opportunity.container.value")}
+                value={formatCurrency(opportunity.value)}
+              />
+            </div>
+          )}
         </div>
       </div>
 

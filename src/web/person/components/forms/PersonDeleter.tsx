@@ -5,6 +5,8 @@ import { PersonInterface } from "../../data/PersonInterface";
 import { PersonService } from "../../data/PersonService";
 import { CommonDeleter } from "@carlonicora/nextjs-jsonapi/components";
 import { usePageUrlGenerator } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 
 import { useTranslations } from "next-intl";
 
@@ -21,6 +23,7 @@ function PersonDeleterInternal({ person }: PersonDeleterProps) {
   return (
     <CommonDeleter
       type={`persons`}
+      testId="person-delete"
       deleteFunction={() => PersonService.delete({ personId: person.id })}
       redirectTo={generateUrl({ page: CrmModules.Person })}
     />
@@ -28,5 +31,9 @@ function PersonDeleterInternal({ person }: PersonDeleterProps) {
 }
 
 export default function PersonDeleter(props: PersonDeleterProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+
+  if (!hasPermissionToModule({ module: CrmModules.Person, action: Action.Delete, data: props.person })) return null;
+
   return <PersonDeleterInternal {...props} />;
 }

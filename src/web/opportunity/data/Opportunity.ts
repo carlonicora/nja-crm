@@ -33,8 +33,8 @@ export class Opportunity extends AbstractApiData implements OpportunityInterface
     return this._name ?? "";
   }
 
-  get value(): number {
-    return this._value ?? 0;
+  get value(): number | undefined {
+    return this._value;
   }
 
   get effective_value(): number | undefined {
@@ -86,7 +86,7 @@ export class Opportunity extends AbstractApiData implements OpportunityInterface
     super.rehydrate(data);
 
     this._name = data.jsonApi.attributes.name;
-    this._value = data.jsonApi.attributes.value;
+    this._value = data.jsonApi.attributes.value ?? undefined;
     this._effective_value = data.jsonApi.attributes.effective_value ?? undefined;
     this._expected_close_date = data.jsonApi.attributes.expected_close_date
       ? new Date(data.jsonApi.attributes.expected_close_date)

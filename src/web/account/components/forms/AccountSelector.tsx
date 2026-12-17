@@ -80,12 +80,12 @@ export default function AccountSelector({
   const setAccount = (account?: AccountInterface) => {
     if (onChange) onChange(account);
     if (!account) {
-      form.setValue(id, undefined);
+      form.setValue(id, undefined, { shouldDirty: true });
       setOpen(false);
       return;
     }
 
-    form.setValue(id, { id: account.id, name: account.name });
+    form.setValue(id, { id: account.id, name: account.name }, { shouldDirty: true });
     setOpen(false);
 
     setTimeout(() => {

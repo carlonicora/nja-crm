@@ -67,7 +67,8 @@ export default function PipelineSelector({
 
     if (data.data.length === 1) {
       const pipeline = data.data[0] as PipelineInterface;
-      setPipeline(pipeline);
+      // Not a user pick: set the value but leave the list as it is, or a list the user just opened snaps shut.
+      setPipeline(pipeline, { auto: true });
     }
     setAutoSelectState("done");
   }, [data.data, autoSelectState]);
@@ -93,15 +94,17 @@ export default function PipelineSelector({
     updateSearchTerm(searchTerm);
   }, [updateSearchTerm, searchTerm]);
 
-  const setPipeline = (pipeline?: PipelineInterface) => {
+  const setPipeline = (pipeline?: PipelineInterface, options?: { auto?: boolean }) => {
     if (onChange) onChange(pipeline);
     if (!pipeline) {
-      form.setValue(id, undefined);
+      form.setValue(id, undefined, { shouldDirty: true });
       setOpen(false);
       return;
     }
 
-    form.setValue(id, { id: pipeline.id, name: pipeline.name });
+    // An automatic pick is not the user's change: it leaves the form clean, so opening an editor does not count as an edit.
+    form.setValue(id, { id: pipeline.id, name: pipeline.name }, { shouldDirty: !options?.auto });
+    if (options?.auto) return;
     setOpen(false);
 
     setTimeout(() => {

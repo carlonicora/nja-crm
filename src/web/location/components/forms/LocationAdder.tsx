@@ -2,6 +2,9 @@
 
 import { LocationInput, LocationInterface } from "../../data/LocationInterface";
 import { LocationService } from "../../data/LocationService";
+import { CrmModules } from "../../../crm.registry";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 import {
   Button,
   Dialog,
@@ -90,7 +93,7 @@ function LocationAddressInput({
   return <FormPlaceAutocomplete form={miniForm} id="address" placeholder={placeholder} onPlaceSelect={onPlaceSelect} />;
 }
 
-export default function LocationAdder({
+function LocationAdderInternal({
   personId,
   accountId,
   editItem,
@@ -305,7 +308,7 @@ export default function LocationAdder({
   return (
     <>
       {!isControlled && (
-        <Button size="sm" variant="outline" onClick={() => onOpenChange(true)}>
+        <Button size="sm" variant="outline" data-testid="location-add" onClick={() => onOpenChange(true)}>
           {t("ui.buttons.create")}
         </Button>
       )}
@@ -380,4 +383,16 @@ export default function LocationAdder({
       </Dialog>
     </>
   );
+}
+
+export default function LocationAdder(props: LocationAdderProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+  // A new location carries its owner in the create body, so no owner check.
+  const allowed = hasPermissionToModule({
+    module: CrmModules.Location,
+    action: props.editItem ? Action.Update : Action.Create,
+    data: props.editItem,
+  });
+  if (!allowed) return null;
+  return <LocationAdderInternal {...props} />;
 }

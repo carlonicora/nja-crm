@@ -5,6 +5,8 @@ import { LocationInterface } from "../../data/LocationInterface";
 import { LocationService } from "../../data/LocationService";
 import { CommonDeleter } from "@carlonicora/nextjs-jsonapi/components";
 import { usePageUrlGenerator } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 
 import { useTranslations } from "next-intl";
 
@@ -28,5 +30,9 @@ function LocationDeleterInternal({ location }: LocationDeleterProps) {
 }
 
 export default function LocationDeleter(props: LocationDeleterProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+
+  if (!hasPermissionToModule({ module: CrmModules.Location, action: Action.Delete, data: props.location })) return null;
+
   return <LocationDeleterInternal {...props} />;
 }

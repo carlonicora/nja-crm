@@ -13,6 +13,9 @@ import {
   Input,
   errorToast,
 } from "@carlonicora/nextjs-jsonapi/components";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
+import { CrmModules } from "../../../crm.registry";
 import { ContactDetailTypeOptions } from "../../../../shared";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -48,7 +51,7 @@ function isRowEmpty(row: ContactDetailRow): boolean {
   return row.value === "" && row.contactDetailType === "" && row.label === "" && !row.isPrimary;
 }
 
-export default function ContactDetailAdder({
+function ContactDetailAdderInternal({
   personId,
   accountId,
   editItem,
@@ -228,7 +231,7 @@ export default function ContactDetailAdder({
   return (
     <>
       {!isControlled && (
-        <Button size="sm" variant="outline" onClick={() => onOpenChange(true)}>
+        <Button size="sm" variant="outline" data-testid="contact-detail-add" onClick={() => onOpenChange(true)}>
           {t("ui.buttons.create")}
         </Button>
       )}
@@ -336,4 +339,19 @@ export default function ContactDetailAdder({
       </Dialog>
     </>
   );
+}
+
+export default function ContactDetailAdder(props: ContactDetailAdderProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+  const allowed = props.editItem
+    ? hasPermissionToModule({ module: CrmModules.ContactDetail, action: Action.Update, data: props.editItem })
+    : hasPermissionToModule({ module: CrmModules.ContactDetail, action: Action.Create }) &&
+      // the link is POST /persons|accounts/:id/contact-details/:id, gated on the owner's module (create)
+      (props.personId
+        ? hasPermissionToModule({ module: CrmModules.Person, action: Action.Create })
+        : props.accountId
+          ? hasPermissionToModule({ module: CrmModules.Account, action: Action.Create })
+          : true);
+  if (!allowed) return null;
+  return <ContactDetailAdderInternal {...props} />;
 }

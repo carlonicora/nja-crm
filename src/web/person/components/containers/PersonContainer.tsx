@@ -27,7 +27,13 @@ function PersonContainerInternal({ person }: PersonContainerProps) {
     },
     ...(getCrmUiConfig().person?.tabs ?? [])
       .filter((tab) => tab.visible?.(person) ?? true)
-      .map((tab) => ({ sectionKey: tab.key, label: tab.label(t), content: tab.content(person) })),
+      .map((tab) => ({
+        sectionKey: tab.key,
+        label: tab.label(t),
+        content: tab.content(person),
+        modules: tab.modules,
+        action: tab.action,
+      })),
   ];
 
   return <RoundPageContainer module={CrmModules.Person} id={person.id} tabs={tabs} />;

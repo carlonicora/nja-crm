@@ -84,9 +84,24 @@ describe("OpportunityContent", () => {
     render(<OpportunityContent opportunity={makeOpportunity(new Date(2026, 0, 1))} />);
 
     const fields = screen.getByTestId("detail-fields");
-    expect(fields.parentElement).toBe(screen.getByTestId(VALUE).parentElement);
+    expect(fields.parentElement).toBe(screen.getByTestId("opportunity-detail-value").parentElement);
     expect(before(screen.getByTestId(SOURCE), fields)).toBe(true);
     expect(before(fields, screen.getByTestId(VALUE))).toBe(true);
+  });
+
+  it("hides Value when the opportunity has none, like source", () => {
+    configureCrmUi({ helpers });
+    const { unmount } = render(
+      <OpportunityContent opportunity={makeOpportunity(new Date(2026, 0, 1), { value: undefined })} />,
+    );
+    expect(screen.queryByTestId(VALUE)).toBeNull();
+    expect(screen.queryByTestId("opportunity-detail-value")).toBeNull();
+    unmount();
+
+    render(<OpportunityContent opportunity={makeOpportunity(new Date(2026, 0, 1), { value: 12345 })} />);
+    const wrapper = screen.getByTestId("opportunity-detail-value");
+    expect(wrapper.contains(screen.getByTestId(VALUE))).toBe(true);
+    expect(wrapper.textContent).toContain("EUR 12345");
   });
 
   it("renders each configured detail section before Notes", () => {

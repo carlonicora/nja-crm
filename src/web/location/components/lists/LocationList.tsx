@@ -10,6 +10,8 @@ import { LocationService } from "../../data/LocationService";
 import "../../hooks/useLocationTableStructure";
 import { PersonInterface } from "../../../person/data/PersonInterface";
 import { DataListRetriever, useDataListRetriever } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +36,9 @@ type LocationListProps = {
 
 export default function LocationList({ person, account, onSaved }: LocationListProps) {
   const t = useTranslations();
+  const { hasPermissionToModule } = useCurrentUserContext();
+  const canUpdate = hasPermissionToModule({ module: CrmModules.Location, action: Action.Update });
+  const canDelete = hasPermissionToModule({ module: CrmModules.Location, action: Action.Delete });
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [editTarget, setEditTarget] = useState<LocationInterface | null>(null);
@@ -104,8 +109,8 @@ export default function LocationList({ person, account, onSaved }: LocationListP
   // Context for table structure (enables delete column in owner mode)
   const context = owner
     ? {
-        onEdit: (location: LocationInterface) => setEditTarget(location),
-        onDelete: (id: string, label: string) => setDeleteTarget({ id, label }),
+        onEdit: canUpdate ? (location: LocationInterface) => setEditTarget(location) : undefined,
+        onDelete: canDelete ? (id: string, label: string) => setDeleteTarget({ id, label }) : undefined,
       }
     : undefined;
 

@@ -120,6 +120,7 @@ export const useLocationTableStructure: UseTableStructureHook<LocationInterface,
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground hover:text-primary h-7 w-7 opacity-0 transition-opacity [tr:hover_&]:opacity-100"
+                  data-testid="location-edit"
                   onClick={() => onEdit(location)}
                 >
                   <PencilIcon className="h-3.5 w-3.5" />
@@ -131,6 +132,7 @@ export const useLocationTableStructure: UseTableStructureHook<LocationInterface,
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground hover:text-destructive h-7 w-7 opacity-0 transition-opacity [tr:hover_&]:opacity-100"
+                  data-testid="location-delete"
                   onClick={() => onDelete(location.id, location.address)}
                 >
                   <Trash2Icon className="h-3.5 w-3.5" />

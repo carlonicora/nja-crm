@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const perms = vi.hoisted(() => ({ allowed: new Set<string>() })); // entries "<ModuleName>:<action>"
 const mocks = vi.hoisted(() => ({ locale: "en", deleterType: undefined as string | undefined }));
 
 vi.mock("next-intl", () => ({
@@ -9,6 +10,14 @@ vi.mock("next-intl", () => ({
   useLocale: () => mocks.locale,
 }));
 vi.mock("@carlonicora/nextjs-jsonapi/client", () => ({ usePageUrlGenerator: () => () => "/url" }));
+// This spec's Modules mock prefixes names with "module-"; the permission set uses the bare module name.
+vi.mock("@carlonicora/nextjs-jsonapi/contexts", () => ({
+  useCurrentUserContext: () => ({
+    company: { id: "c1" },
+    hasPermissionToModule: ({ module, action }: any) =>
+      perms.allowed.has(`${String(module.name).replace(/^module-/, "")}:${action}`),
+  }),
+}));
 vi.mock("./forms/PipelineStageEditor", () => ({ default: () => null }));
 vi.mock("../../pipeline-stage/data/PipelineStageService", () => ({ PipelineStageService: {} }));
 // Every component renders its children; Badge exposes its variant and CommonDeleter records its type.
@@ -23,6 +32,11 @@ vi.mock("@carlonicora/nextjs-jsonapi/components", () => {
       return null;
     },
     TableCellAvatar: () => null,
+    KanbanItem: (p: { children?: ReactNode; asHandle?: boolean }) => (
+      <div data-testid="kanban-item" data-handle={String(!!p.asHandle)}>
+        {p.children}
+      </div>
+    ),
   };
   return new Proxy(stubs, {
     get: (target, key) => (key === "then" ? undefined : (target[key as string] ?? Passthrough)),
@@ -74,6 +88,7 @@ describe("PipelineStageColumn", () => {
     configureCrmUi({ helpers });
     mocks.locale = "en";
     mocks.deleterType = undefined;
+    perms.allowed = new Set(["PipelineStage:update", "PipelineStage:delete", "Opportunity:update"]);
   });
 
   afterEach(() => {
@@ -108,5 +123,24 @@ describe("PipelineStageColumn", () => {
     fireEvent.click(screen.getByText("generic.delete"));
 
     expect(mocks.deleterType).toBe("module-PipelineStage");
+  });
+
+  it("hides stage edit and delete without the PipelineStage actions", () => {
+    perms.allowed = new Set(["Opportunity:update"]);
+    renderColumn({});
+
+    expect(screen.queryByText("generic.edit")).toBeNull();
+    expect(screen.queryByText("generic.delete")).toBeNull();
+  });
+
+  it("cards cannot be dragged without Opportunity update", () => {
+    perms.allowed = new Set(["PipelineStage:update"]);
+    const { unmount } = renderColumn({});
+    expect(screen.getByTestId("kanban-item")).toHaveAttribute("data-handle", "false");
+    unmount();
+
+    perms.allowed = new Set(["PipelineStage:update", "Opportunity:update"]);
+    renderColumn({});
+    expect(screen.getByTestId("kanban-item")).toHaveAttribute("data-handle", "true");
   });
 });

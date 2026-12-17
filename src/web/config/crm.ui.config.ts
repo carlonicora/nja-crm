@@ -1,6 +1,6 @@
 "use client";
 
-import type { ApiDataInterface } from "@carlonicora/nextjs-jsonapi/core";
+import type { Action, ApiDataInterface, ModuleWithPermissions } from "@carlonicora/nextjs-jsonapi/core";
 import type { ComponentType, ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import type { AccountInterface } from "../account/data/AccountInterface";
@@ -18,6 +18,10 @@ export interface CrmTab<T> {
   label: (t: CrmTranslate) => string;
   content: (record: T) => ReactNode;
   visible?: (record: T) => boolean;
+  /** Modules the tab needs; RoundPageContainer drops the tab without them. */
+  modules?: ModuleWithPermissions[];
+  /** Action checked on `modules` (Read when absent). */
+  action?: Action;
 }
 
 /** An extra button in a CRM page header. */

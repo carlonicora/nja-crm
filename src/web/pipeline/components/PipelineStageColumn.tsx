@@ -6,7 +6,8 @@ import { PipelineStageInterface } from "../../pipeline-stage/data/PipelineStageI
 import { PipelineStageService } from "../../pipeline-stage/data/PipelineStageService";
 import PipelineStageEditor from "./forms/PipelineStageEditor";
 import { PipelineInterface } from "../data/PipelineInterface";
-import { cn } from "@carlonicora/nextjs-jsonapi/core";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action, cn } from "@carlonicora/nextjs-jsonapi/core";
 import {
   Badge,
   Button,
@@ -57,6 +58,14 @@ export default function PipelineStageColumn({
   const generateUrl = usePageUrlGenerator();
   const [showDeleter, setShowDeleter] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const { hasPermissionToModule } = useCurrentUserContext();
+  const canEditStage = hasPermissionToModule({ module: CrmModules.PipelineStage, action: Action.Update, data: stage });
+  const canDeleteStage = hasPermissionToModule({
+    module: CrmModules.PipelineStage,
+    action: Action.Delete,
+    data: stage,
+  });
+  const canMoveOpportunities = hasPermissionToModule({ module: CrmModules.Opportunity, action: Action.Update });
 
   const opportunities = useMemo(
     () => opportunityIds.map((id) => opportunityMap.get(id)).filter(Boolean) as OpportunityInterface[],
@@ -105,28 +114,42 @@ export default function PipelineStageColumn({
             {stage.is_lost && (
               <span className="text-xs text-red-500">{t("features.pipelinestage.fields.is_lost.label")}</span>
             )}
-            <div onMouseDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon-xs" className="text-muted-foreground" />}
-                >
-                  <MoreVertical className="h-3.5 w-3.5" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setEditOpen(true)}>
-                    <Pencil className="mr-2 h-3.5 w-3.5" />
-                    {t("generic.edit")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => setShowDeleter(true)}
-                    className="text-destructive focus:text-destructive"
+            {(canEditStage || canDeleteStage) && (
+              <div onMouseDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        className="text-muted-foreground"
+                        data-testid="pipeline-stage-menu"
+                        data-stage-id={stage.id}
+                      />
+                    }
                   >
-                    <Trash2 className="mr-2 h-3.5 w-3.5" />
-                    {t("generic.delete")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+                    <MoreVertical className="h-3.5 w-3.5" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {canEditStage && (
+                      <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                        <Pencil className="mr-2 h-3.5 w-3.5" />
+                        {t("generic.edit")}
+                      </DropdownMenuItem>
+                    )}
+                    {canDeleteStage && (
+                      <DropdownMenuItem
+                        onClick={() => setShowDeleter(true)}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        <Trash2 className="mr-2 h-3.5 w-3.5" />
+                        {t("generic.delete")}
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            )}
           </div>
         </div>
 
@@ -140,7 +163,13 @@ export default function PipelineStageColumn({
             </div>
           ) : (
             opportunities.map((opportunity) => (
-              <KanbanItem key={opportunity.id} value={opportunity.id} asHandle>
+              <KanbanItem
+                key={opportunity.id}
+                value={opportunity.id}
+                asHandle={canMoveOpportunities}
+                data-testid="pipeline-opportunity-card"
+                data-opportunity-id={opportunity.id}
+              >
                 <div className="bg-card rounded-md border p-3 shadow-xs">
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
@@ -197,13 +226,15 @@ export default function PipelineStageColumn({
         </div>
       </KanbanColumn>
 
-      <PipelineStageEditor
-        pipelineId={pipelineId}
-        stage={stage}
-        propagateChanges={onStageUpdated}
-        dialogOpen={editOpen}
-        onDialogOpenChange={setEditOpen}
-      />
+      {canEditStage && (
+        <PipelineStageEditor
+          pipelineId={pipelineId}
+          stage={stage}
+          propagateChanges={onStageUpdated}
+          dialogOpen={editOpen}
+          onDialogOpenChange={setEditOpen}
+        />
+      )}
     </>
   );
 }

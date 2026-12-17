@@ -81,12 +81,12 @@ export default function OpportunitySelector({
   const setOpportunity = (opportunity?: OpportunityInterface) => {
     if (onChange) onChange(opportunity);
     if (!opportunity) {
-      form.setValue(id, undefined);
+      form.setValue(id, undefined, { shouldDirty: true });
       setOpen(false);
       return;
     }
 
-    form.setValue(id, { id: opportunity.id, name: opportunity.name });
+    form.setValue(id, { id: opportunity.id, name: opportunity.name }, { shouldDirty: true });
     setOpen(false);
 
     setTimeout(() => {

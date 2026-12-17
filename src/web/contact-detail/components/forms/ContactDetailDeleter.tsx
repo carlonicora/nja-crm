@@ -5,6 +5,8 @@ import { ContactDetailInterface } from "../../data/ContactDetailInterface";
 import { ContactDetailService } from "../../data/ContactDetailService";
 import { CommonDeleter } from "@carlonicora/nextjs-jsonapi/components";
 import { usePageUrlGenerator } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 
 import { useTranslations } from "next-intl";
 
@@ -28,5 +30,10 @@ function ContactDetailDeleterInternal({ contactDetail }: ContactDetailDeleterPro
 }
 
 export default function ContactDetailDeleter(props: ContactDetailDeleterProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+
+  if (!hasPermissionToModule({ module: CrmModules.ContactDetail, action: Action.Delete, data: props.contactDetail }))
+    return null;
+
   return <ContactDetailDeleterInternal {...props} />;
 }

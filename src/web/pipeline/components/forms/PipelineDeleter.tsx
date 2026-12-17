@@ -4,8 +4,9 @@ import { PipelineInterface } from "../../data/PipelineInterface";
 import { PipelineService } from "../../data/PipelineService";
 import { CommonDeleter } from "@carlonicora/nextjs-jsonapi/components";
 import { usePageUrlGenerator } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 
-import { useTranslations } from "next-intl";
 import { CrmModules } from "../../../crm.registry";
 
 type PipelineDeleterProps = {
@@ -13,7 +14,6 @@ type PipelineDeleterProps = {
 };
 
 function PipelineDeleterInternal({ pipeline }: PipelineDeleterProps) {
-  const t = useTranslations();
   const generateUrl = usePageUrlGenerator();
 
   if (!pipeline) return null;
@@ -21,6 +21,7 @@ function PipelineDeleterInternal({ pipeline }: PipelineDeleterProps) {
   return (
     <CommonDeleter
       type={CrmModules.Pipeline.name}
+      testId="pipeline-delete"
       deleteFunction={() => PipelineService.delete({ pipelineId: pipeline.id })}
       redirectTo={generateUrl({ page: CrmModules.Pipeline })}
     />
@@ -28,5 +29,9 @@ function PipelineDeleterInternal({ pipeline }: PipelineDeleterProps) {
 }
 
 export default function PipelineDeleter(props: PipelineDeleterProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+
+  if (!hasPermissionToModule({ module: CrmModules.Pipeline, action: Action.Delete, data: props.pipeline })) return null;
+
   return <PipelineDeleterInternal {...props} />;
 }

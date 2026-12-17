@@ -124,6 +124,7 @@ export const useContactDetailTableStructure: UseTableStructureHook<ContactDetail
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground hover:text-primary h-7 w-7 opacity-0 transition-opacity [tr:hover_&]:opacity-100"
+                  data-testid="contact-detail-edit"
                   onClick={() => onEdit(contactDetail)}
                 >
                   <PencilIcon className="h-3.5 w-3.5" />
@@ -135,6 +136,7 @@ export const useContactDetailTableStructure: UseTableStructureHook<ContactDetail
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground hover:text-destructive h-7 w-7 opacity-0 transition-opacity [tr:hover_&]:opacity-100"
+                  data-testid="contact-detail-delete"
                   onClick={() => onDelete(contactDetail.id, contactDetail.value)}
                 >
                   <Trash2Icon className="h-3.5 w-3.5" />

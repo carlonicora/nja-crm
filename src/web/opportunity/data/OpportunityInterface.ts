@@ -30,7 +30,7 @@ export type OpportunityInput = {
 
 export interface OpportunityInterface extends ApiDataInterface {
   get name(): string;
-  get value(): number;
+  get value(): number | undefined;
   get effective_value(): number | undefined;
   get expected_close_date(): Date | undefined;
   get closed_date(): Date | undefined;

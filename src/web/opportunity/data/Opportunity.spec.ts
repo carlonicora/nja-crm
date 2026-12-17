@@ -18,6 +18,18 @@ describe("Opportunity without the estimate", () => {
     vi.unstubAllGlobals();
   });
 
+  it("value is undefined when the API sends none or null, not 0", () => {
+    const hydrate = (attributes: Record<string, unknown>) =>
+      new Opportunity().rehydrate({
+        jsonApi: { id: "o1", type: "opportunities", attributes, relationships: {}, meta: {} },
+        included: [],
+      } as any);
+
+    expect(hydrate({ name: "OPP-1" }).value).toBeUndefined();
+    expect(hydrate({ name: "OPP-1", value: null }).value).toBeUndefined();
+    expect(hydrate({ name: "OPP-1", value: 0 }).value).toBe(0);
+  });
+
   it("a rehydrated opportunity has no loan, rental or estimate property", () => {
     const opportunity = new Opportunity().rehydrate({
       jsonApi: {

@@ -84,7 +84,8 @@ export default function PipelineStageSelector({
     // Skip auto-select if form already has a value for this field
     const currentValue = form.getValues(id);
     if (!currentValue?.id) {
-      setPipelineStage(sortedData[0]);
+      // Not a user pick: set the value but leave the list as it is, or a list the user just opened snaps shut.
+      setPipelineStage(sortedData[0], { auto: true });
     }
     setAutoSelectState("done");
   }, [sortedData, autoSelectState]);
@@ -110,15 +111,17 @@ export default function PipelineStageSelector({
     updateSearchTerm(searchTerm);
   }, [updateSearchTerm, searchTerm]);
 
-  const setPipelineStage = (pipelineStage?: PipelineStageInterface) => {
+  const setPipelineStage = (pipelineStage?: PipelineStageInterface, options?: { auto?: boolean }) => {
     if (onChange) onChange(pipelineStage);
     if (!pipelineStage) {
-      form.setValue(id, undefined);
+      form.setValue(id, undefined, { shouldDirty: true });
       setOpen(false);
       return;
     }
 
-    form.setValue(id, { id: pipelineStage.id, name: pipelineStage.name });
+    // An automatic pick is not the user's change: it leaves the form clean, so opening an editor does not count as an edit.
+    form.setValue(id, { id: pipelineStage.id, name: pipelineStage.name }, { shouldDirty: !options?.auto });
+    if (options?.auto) return;
     setOpen(false);
 
     setTimeout(() => {

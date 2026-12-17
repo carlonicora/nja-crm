@@ -4,6 +4,7 @@ import { CrmModules } from "../../../crm.registry";
 import { ContactDetailInput, ContactDetailInterface } from "../../data/ContactDetailInterface";
 import { ContactDetailService } from "../../data/ContactDetailService";
 import { useI18nRouter } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
 import { getCrmUiConfig } from "../../../config/crm.ui.config";
 import { EditorSheet, FormInput } from "@carlonicora/nextjs-jsonapi/components";
 
@@ -130,7 +131,11 @@ function ContactDetailEditorInternal({
 }
 
 export default function ContactDetailEditor(props: ContactDetailEditorProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
   const action = props.contactDetail ? Action.Update : Action.Create;
+
+  if (!hasPermissionToModule({ module: CrmModules.ContactDetail, action: action, data: props.contactDetail }))
+    return null;
 
   return <ContactDetailEditorInternal {...props} />;
 }

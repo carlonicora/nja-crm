@@ -9,7 +9,8 @@ import {
 } from "../../../pipeline-stage/data/PipelineStageColors";
 import { PipelineStageInterface } from "../../../pipeline-stage/data/PipelineStageInterface";
 import { PipelineStageService } from "../../../pipeline-stage/data/PipelineStageService";
-import { cn } from "@carlonicora/nextjs-jsonapi/core";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action, cn } from "@carlonicora/nextjs-jsonapi/core";
 import {
   Button,
   EditorSheet,
@@ -142,7 +143,7 @@ function PipelineStageEditorInternal({
       onClose={onClose}
       trigger={
         trigger ?? (
-          <Button render={<div />} nativeButton={false} size="sm" variant="outline">
+          <Button render={<div />} nativeButton={false} size="sm" variant="outline" data-testid="pipeline-stage-add">
             {t("features.pipeline.stages.add")}
           </Button>
         )
@@ -217,5 +218,10 @@ function PipelineStageEditorInternal({
 }
 
 export default function PipelineStageEditor(props: PipelineStageEditorProps) {
+  const { hasPermissionToModule } = useCurrentUserContext();
+  const action = props.stage ? Action.Update : Action.Create;
+
+  if (!hasPermissionToModule({ module: CrmModules.PipelineStage, action: action, data: props.stage })) return null;
+
   return <PipelineStageEditorInternal {...props} />;
 }

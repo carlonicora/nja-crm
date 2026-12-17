@@ -36,7 +36,13 @@ function AccountContainerInternal({ account }: AccountContainerProps) {
     },
     ...(getCrmUiConfig().account?.tabs ?? [])
       .filter((tab) => tab.visible?.(account) ?? true)
-      .map((tab) => ({ sectionKey: tab.key, label: tab.label(t), content: tab.content(account) })),
+      .map((tab) => ({
+        sectionKey: tab.key,
+        label: tab.label(t),
+        content: tab.content(account),
+        modules: tab.modules,
+        action: tab.action,
+      })),
   ];
 
   return <RoundPageContainer module={CrmModules.Account} id={account.id} tabs={tabs}></RoundPageContainer>;

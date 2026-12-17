@@ -631,6 +631,7 @@ function OpportunityEditorInternal({
           />
           {selectedPipeline && (
             <PipelineStageSelector
+              key={selectedPipeline.id}
               id="pipelineStage"
               form={form}
               label={t("features.opportunity.relationships.pipelinestage.label")}

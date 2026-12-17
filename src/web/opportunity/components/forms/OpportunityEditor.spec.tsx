@@ -22,11 +22,27 @@ vi.mock("../../../account/components/forms/AccountSelector", () => ({
 vi.mock("../../../person/components/forms/PersonFormContent", () => ({ default: () => null }));
 vi.mock("./OpportunityPersonSelector", () => ({ default: () => <div data-testid="person-selector" /> }));
 vi.mock("../../../pipeline/components/forms/PipelineSelector", () => ({
-  default: () => <div data-testid="pipeline-selector" />,
+  default: ({ onChange }: any) => (
+    <div data-testid="pipeline-selector">
+      <button type="button" data-testid="pick-pipeline-1" onClick={() => onChange({ id: "pl1", name: "P1" })} />
+      <button type="button" data-testid="pick-pipeline-2" onClick={() => onChange({ id: "pl2", name: "P2" })} />
+    </div>
+  ),
 }));
-vi.mock("../../../pipeline-stage/components/forms/PipelineStageSelector", () => ({
-  default: () => <div data-testid="pipeline-stage-selector" />,
-}));
+// Like the real selector, the stand-in loads its stage list once, for the pipeline it mounted with.
+vi.mock("../../../pipeline-stage/components/forms/PipelineStageSelector", async () => {
+  const { useState } = await import("react");
+  return {
+    default: function PipelineStageSelectorStandIn({ pipelineId }: any) {
+      const [listPipelineId] = useState(pipelineId);
+      return (
+        <div data-testid="pipeline-stage-selector">
+          <span data-testid="stage-list-pipeline">{listPipelineId}</span>
+        </div>
+      );
+    },
+  };
+});
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 vi.mock("@carlonicora/nextjs-jsonapi/client", () => ({ useI18nRouter: () => ({ push: vi.fn() }) }));
 vi.mock(
@@ -398,5 +414,21 @@ describe("OpportunityEditor without an editor section", () => {
 
     expect(mocks.create).toHaveBeenCalledTimes(1);
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("OpportunityEditor: the stage list follows the selected pipeline", () => {
+  beforeEach(() => {
+    configureCrmUi({ helpers });
+  });
+
+  it("another pipeline: the stage selector lists that pipeline's stages, not the previous one's", async () => {
+    render(<OpportunityEditor />);
+    await act(async () => screen.getByTestId("pick-pipeline-1").click());
+    expect(screen.getByTestId("stage-list-pipeline")).toHaveTextContent("pl1");
+
+    await act(async () => screen.getByTestId("pick-pipeline-2").click());
+
+    expect(screen.getByTestId("stage-list-pipeline")).toHaveTextContent("pl2");
   });
 });

@@ -81,12 +81,12 @@ export default function ContactDetailSelector({
   const setContactDetail = (contactDetail?: ContactDetailInterface) => {
     if (onChange) onChange(contactDetail);
     if (!contactDetail) {
-      form.setValue(id, undefined);
+      form.setValue(id, undefined, { shouldDirty: true });
       setOpen(false);
       return;
     }
 
-    form.setValue(id, { id: contactDetail.id, name: contactDetail.id });
+    form.setValue(id, { id: contactDetail.id, name: contactDetail.id }, { shouldDirty: true });
     setOpen(false);
 
     setTimeout(() => {

@@ -10,6 +10,8 @@ import { ContactDetailService } from "../../data/ContactDetailService";
 import "../../hooks/useContactDetailTableStructure";
 import { PersonInterface } from "../../../person/data/PersonInterface";
 import { DataListRetriever, useDataListRetriever } from "@carlonicora/nextjs-jsonapi/client";
+import { useCurrentUserContext } from "@carlonicora/nextjs-jsonapi/contexts";
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +36,9 @@ type ContactDetailListProps = {
 
 export default function ContactDetailList({ person, account, onSaved }: ContactDetailListProps) {
   const t = useTranslations();
+  const { hasPermissionToModule } = useCurrentUserContext();
+  const canUpdate = hasPermissionToModule({ module: CrmModules.ContactDetail, action: Action.Update });
+  const canDelete = hasPermissionToModule({ module: CrmModules.ContactDetail, action: Action.Delete });
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [editTarget, setEditTarget] = useState<ContactDetailInterface | null>(null);
@@ -105,8 +110,8 @@ export default function ContactDetailList({ person, account, onSaved }: ContactD
   // Context for table structure (enables delete column in owner mode)
   const context = owner
     ? {
-        onEdit: (contactDetail: ContactDetailInterface) => setEditTarget(contactDetail),
-        onDelete: (id: string, label: string) => setDeleteTarget({ id, label }),
+        onEdit: canUpdate ? (contactDetail: ContactDetailInterface) => setEditTarget(contactDetail) : undefined,
+        onDelete: canDelete ? (id: string, label: string) => setDeleteTarget({ id, label }) : undefined,
       }
     : undefined;
 

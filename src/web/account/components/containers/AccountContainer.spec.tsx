@@ -35,6 +35,7 @@ vi.mock("../forms/AccountEditor", () => ({ default: () => null }));
 vi.mock("../../../person/components/lists/PersonList", () => ({ default: () => null }));
 vi.mock("../../../opportunity/components/lists/OpportunityList", () => ({ default: () => null }));
 
+import { Action } from "@carlonicora/nextjs-jsonapi/core";
 import { configureCrmUi, type CrmUiConfig } from "../../../config/crm.ui.config";
 import { AccountProvider } from "../../contexts/AccountContext";
 import AccountContainer from "./AccountContainer";
@@ -68,6 +69,8 @@ describe("AccountContainer configured tabs and header actions", () => {
             label: () => "X",
             content: () => <div>x</div>,
             visible: (a) => a.account_types.includes("client"),
+            modules: [{ name: "Task" } as any],
+            action: Action.Update,
           },
         ],
         headerActions: [
@@ -91,6 +94,12 @@ describe("AccountContainer configured tabs and header actions", () => {
       "x",
     ]);
     expect(mocks.tabs[3].label).toBe("X");
+  });
+
+  it("passes a configured tab's modules and action to the page container", () => {
+    renderAccount(["client"]);
+    expect(mocks.tabs[3].modules).toEqual([{ name: "Task" }]);
+    expect(mocks.tabs[3].action).toBe("update");
   });
 
   it("hides a configured tab whose visible rule is false", () => {
