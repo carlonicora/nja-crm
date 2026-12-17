@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/carlonicora/nja-crm/compare/v1.0.3...v1.1.0) (2026-12-17)
+
+### 🚀 Features
+
+* a user without the right permission no longer sees CRM write controls: delete and add buttons, stage menus, opportunity moves and the inline status and stage selects are hidden or read-only, and a CrmTab can name the modules and action it needs; an opportunity without a value shows no value instead of 0; the pipeline and stage pickers stay open when they pick a default, and a user's pick or clear in the pipeline, stage, account, contact detail and opportunity pickers marks the form changed ([4c8da9e](https://github.com/carlonicora/nja-crm/commit/4c8da9ec1dfc1a18aebf146457d6d593dcea4854))
+
 ## [1.0.3](https://github.com/carlonicora/nja-crm/compare/v1.0.2...v1.0.3) (2026-12-16)
 
 ### 🐛 Bug Fixes
