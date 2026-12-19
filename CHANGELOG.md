@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/carlonicora/nja-crm/compare/v1.1.0...v1.1.1) (2026-12-19)
+
+### 🚨 Tests
+
+* the controller specs' service mocks pass writes through restrictWrites, which the library's CRUD and relationship handlers now call before every write ([f2a964a](https://github.com/carlonicora/nja-crm/commit/f2a964abc96d24271bd7258e51d6433394132db0))
+
 ## [1.1.0](https://github.com/carlonicora/nja-crm/compare/v1.0.3...v1.1.0) (2026-12-17)
 
 ### 🚀 Features
