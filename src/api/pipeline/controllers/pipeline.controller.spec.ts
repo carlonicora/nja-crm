@@ -85,6 +85,7 @@ describe("PipelineController", () => {
       find: vi.fn(),
       findById: vi.fn(),
       create: vi.fn(),
+      restrictWrites: vi.fn(async (data) => data),
       createFromDTO: vi.fn(),
       put: vi.fn(),
       putFromDTO: vi.fn(),
