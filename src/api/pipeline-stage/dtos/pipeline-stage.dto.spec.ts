@@ -1,3 +1,4 @@
+import "reflect-metadata";
 import { describe, it, expect } from "vitest";
 import { validateSync } from "class-validator";
 import { plainToInstance } from "class-transformer";

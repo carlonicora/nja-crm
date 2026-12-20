@@ -9,6 +9,7 @@ import { buildOpportunityDtos } from "./opportunity.dtos";
 import { OpportunityService } from "../services/opportunity.service";
 import { OpportunityRepository } from "../repositories/opportunity.repository";
 import { AccountRepository } from "../../account/repositories/account.repository";
+import { PipelineStageRepository } from "../../pipeline-stage/repositories/pipeline-stage.repository";
 import { CRM_CONFIG, OPPORTUNITY_DESCRIPTOR } from "../../config/crm.config";
 import { buildCrmDescriptors } from "../../config/crm.descriptors";
 
@@ -56,7 +57,11 @@ describe("opportunity PATCH keeps the descriptor relationship keys", () => {
           { provide: OPPORTUNITY_DESCRIPTOR, useValue: buildCrmDescriptors({}).opportunity },
           { provide: CRM_CONFIG, useValue: {} },
           { provide: AccountRepository, useValue: { findById: vi.fn() } },
-          { provide: OpportunityRepository, useValue: { patch: vi.fn(), findById: vi.fn() } },
+          {
+            provide: OpportunityRepository,
+            useValue: { patch: vi.fn(), findById: vi.fn(), findCloseState: vi.fn().mockResolvedValue(null) },
+          },
+          { provide: PipelineStageRepository, useValue: { findKind: vi.fn().mockResolvedValue(null) } },
           { provide: JsonApiService, useValue: { buildSingle: vi.fn(), buildList: vi.fn() } },
           { provide: ClsService, useValue: { get: vi.fn(), set: vi.fn() } },
           { provide: AuditService, useValue: { logUpdate: vi.fn() } },

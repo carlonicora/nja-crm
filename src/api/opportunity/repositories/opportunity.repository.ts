@@ -6,6 +6,7 @@ import { CRM_CONFIG, type CrmModuleConfig, OPPORTUNITY_DESCRIPTOR } from "../../
 import type { CrmDescriptor } from "../../config/crm.descriptors";
 import { pipelineStageMeta } from "../../pipeline-stage/entities/pipeline-stage.meta";
 import { pipelineMeta } from "../../pipeline/entities/pipeline.meta";
+import type { StageKind } from "../services/opportunity-closed-date";
 import { Opportunity } from "../entities/opportunity";
 import { opportunityMeta } from "../entities/opportunity.meta";
 
@@ -177,6 +178,41 @@ export class OpportunityRepository extends CrmRepository<Opportunity> {
       throw new Error(`Opportunity ${opportunityId} has no IN_STAGE relationship`);
     }
     return { stageId: rows[0].stageId, position: rows[0].position ?? 0 };
+  }
+
+  /**
+   * What the close-date rule (spec §4.2, C20) reads before a write: the current stage, its kind
+   * ("won" wins over "lost", C29; "open" with no stage), the stored `closed_date` and the date of
+   * `updatedAt`. Null when the caller's company has no such opportunity.
+   */
+  async findCloseState(params: { id: string }): Promise<{
+    stageId: string | null;
+    kind: StageKind;
+    closedDate: string | null;
+    updatedAtDate: string | null;
+  } | null> {
+    const n = opportunityMeta.nodeName;
+    const query = this.neo4j.initQuery({ serialiser: this.descriptor.model });
+    query.queryParams = { ...query.queryParams, searchValue: params.id };
+    query.query += `
+      ${this.buildDefaultMatch({ searchField: "id" })}
+      OPTIONAL MATCH (${n})-[:IN_STAGE]->(stage:${pipelineStageMeta.labelName})
+      RETURN stage.id AS stageId,
+        CASE WHEN coalesce(stage.is_won, false) THEN "won" WHEN coalesce(stage.is_lost, false) THEN "lost" ELSE "open" END AS kind,
+        toString(${n}.closed_date) AS closedDate,
+        toString(date(${n}.updatedAt)) AS updatedAtDate
+    `;
+    const rows = await this.neo4j.readScalars({
+      query: query.query,
+      queryParams: query.queryParams,
+      map: (row) => ({
+        stageId: (row.stageId as string | null) ?? null,
+        kind: row.kind as StageKind,
+        closedDate: (row.closedDate as string | null) ?? null,
+        updatedAtDate: (row.updatedAtDate as string | null) ?? null,
+      }),
+    });
+    return rows[0] ?? null;
   }
 
   async getNextNumber(accountName: string): Promise<string> {

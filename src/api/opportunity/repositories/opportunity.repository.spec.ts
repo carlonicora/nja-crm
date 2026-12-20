@@ -533,6 +533,53 @@ describe("OpportunityRepository", () => {
     });
   });
 
+  describe("findCloseState", () => {
+    it("reads the opportunity through buildDefaultMatch on id, with its stage optional, through readScalars", async () => {
+      const defaultMatch = vi
+        .spyOn(repository as any, "buildDefaultMatch")
+        .mockReturnValue("/*default-match*/ MATCH (opportunity:Opportunity)");
+      neo4j.readScalars.mockImplementation(async ({ map }: any) => [
+        map({ stageId: "s1", kind: "lost", closedDate: "2026-02-01", updatedAtDate: "2025-11-03" }),
+      ]);
+
+      const result = await repository.findCloseState({ id: TEST_IDS.opportunityId });
+
+      expect(result).toEqual({ stageId: "s1", kind: "lost", closedDate: "2026-02-01", updatedAtDate: "2025-11-03" });
+      expect(defaultMatch).toHaveBeenCalledWith({ searchField: "id" });
+      const call = neo4j.readScalars.mock.calls[0][0];
+      expect(call.query).toContain("/*default-match*/");
+      expect(call.query).toContain("OPTIONAL MATCH (opportunity)-[:IN_STAGE]->(stage:PipelineStage)");
+      expect(call.query).toContain("stage.id AS stageId");
+      expect(call.query).toContain(
+        'CASE WHEN coalesce(stage.is_won, false) THEN "won" WHEN coalesce(stage.is_lost, false) THEN "lost" ELSE "open" END AS kind',
+      );
+      expect(call.query).toContain("toString(opportunity.closed_date) AS closedDate");
+      expect(call.query).toContain("toString(date(opportunity.updatedAt)) AS updatedAtDate");
+      expect(call.query).not.toContain("BELONGS_TO");
+      expect(call.query).not.toContain("$companyId");
+      expect(call.queryParams.searchValue).toBe(TEST_IDS.opportunityId);
+    });
+
+    it("an opportunity with no stage is open, with null dates kept null", async () => {
+      neo4j.readScalars.mockImplementation(async ({ map }: any) => [
+        map({ stageId: null, kind: "open", closedDate: null, updatedAtDate: null }),
+      ]);
+
+      expect(await repository.findCloseState({ id: TEST_IDS.opportunityId })).toEqual({
+        stageId: null,
+        kind: "open",
+        closedDate: null,
+        updatedAtDate: null,
+      });
+    });
+
+    it("returns null when the opportunity is not found", async () => {
+      neo4j.readScalars.mockResolvedValue([]);
+
+      expect(await repository.findCloseState({ id: "missing" })).toBeNull();
+    });
+  });
+
   describe("addToRelationship - person", () => {
     it("should add person items to opportunity", async () => {
       neo4jService.writeOne.mockResolvedValue(undefined);

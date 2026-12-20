@@ -45,6 +45,7 @@ describe("PipelineStageRepository", () => {
       readOne: vi.fn(),
       readMany: vi.fn(),
       writeOne: vi.fn(),
+      readScalars: vi.fn(),
       validateExistingNodes: vi.fn(),
     };
 
@@ -272,6 +273,34 @@ describe("PipelineStageRepository", () => {
       await repository.delete({ id: TEST_IDS.pipelineStageId });
 
       expect(neo4jService.writeOne).toHaveBeenCalled();
+    });
+  });
+
+  describe("findKind", () => {
+    it("reads the stage through buildDefaultMatch on id and returns its kind through readScalars", async () => {
+      const defaultMatch = vi
+        .spyOn(repository as any, "buildDefaultMatch")
+        .mockReturnValue("/*default-match*/ MATCH (pipelineStage:PipelineStage)");
+      neo4jService.readScalars.mockImplementation(async ({ map }: any) => [map({ kind: "won" })]);
+
+      const result = await repository.findKind({ id: TEST_IDS.pipelineStageId });
+
+      expect(result).toBe("won");
+      expect(defaultMatch).toHaveBeenCalledWith({ searchField: "id" });
+      const call = neo4jService.readScalars.mock.calls[0][0];
+      expect(call.query).toContain("/*default-match*/");
+      expect(call.query).toContain(
+        'CASE WHEN coalesce(pipelineStage.is_won, false) THEN "won" WHEN coalesce(pipelineStage.is_lost, false) THEN "lost" ELSE "open" END AS kind',
+      );
+      expect(call.query).not.toContain("BELONGS_TO");
+      expect(call.query).not.toContain("$companyId");
+      expect(call.queryParams.searchValue).toBe(TEST_IDS.pipelineStageId);
+    });
+
+    it("returns null when the stage is not found", async () => {
+      neo4jService.readScalars.mockResolvedValue([]);
+
+      expect(await repository.findKind({ id: "missing" })).toBeNull();
     });
   });
 

@@ -5,6 +5,7 @@ import { NotFoundException, ForbiddenException } from "@nestjs/common";
 import { OpportunityService } from "./opportunity.service";
 import { OpportunityRepository } from "../repositories/opportunity.repository";
 import { AccountRepository } from "../../account/repositories/account.repository";
+import { PipelineStageRepository } from "../../pipeline-stage/repositories/pipeline-stage.repository";
 import { CRM_CONFIG, OPPORTUNITY_DESCRIPTOR } from "../../config/crm.config";
 import { buildCrmDescriptors } from "../../config/crm.descriptors";
 import { AuditService, JsonApiService } from "@carlonicora/nestjs-neo4jsonapi";
@@ -15,6 +16,7 @@ describe("OpportunityService", () => {
   let service: OpportunityService;
   let repository: Mocked<OpportunityRepository>;
   let accountRepository: { findById: ReturnType<typeof vi.fn> };
+  let pipelineStageRepository: { findKind: ReturnType<typeof vi.fn> };
   let jsonApiService: Mocked<JsonApiService>;
   let clsService: Mocked<ClsService>;
 
@@ -75,9 +77,15 @@ describe("OpportunityService", () => {
       removeFromRelationship: vi.fn(),
       getNextNumber: vi.fn(),
       findManyByPipeline: vi.fn(),
+      findCloseState: vi.fn().mockResolvedValue(null),
+      getNextPositionInStage: vi.fn().mockResolvedValue(1),
+      getCurrentPosition: vi.fn(),
+      shiftPositionsInStage: vi.fn().mockResolvedValue(undefined),
+      backfillPositionsInStage: vi.fn().mockResolvedValue(undefined),
     };
 
     accountRepository = { findById: vi.fn() };
+    pipelineStageRepository = { findKind: vi.fn().mockResolvedValue(null) };
 
     const mockJsonApiService = {
       buildSingle: vi.fn(),
@@ -95,6 +103,7 @@ describe("OpportunityService", () => {
         { provide: OPPORTUNITY_DESCRIPTOR, useValue: OpportunityDescriptor },
         { provide: CRM_CONFIG, useValue: {} },
         { provide: AccountRepository, useValue: accountRepository },
+        { provide: PipelineStageRepository, useValue: pipelineStageRepository },
         {
           provide: OpportunityRepository,
           useValue: mockRepository,
@@ -516,6 +525,186 @@ describe("OpportunityService", () => {
         }),
       );
       expect(result).toEqual(MOCK_JSONAPI_RESPONSE);
+    });
+  });
+
+  describe("closed date (spec §4.2, C20)", () => {
+    const WON = "stage-won-0001";
+    const LOST = "stage-lost-0001";
+    const OPEN = "stage-open-0001";
+    const KINDS: Record<string, "won" | "lost" | "open"> = { [WON]: "won", [LOST]: "lost", [OPEN]: "open" };
+
+    const stageRelationship = (id: string, position?: number) => ({
+      pipelinestage: {
+        data: { type: "pipeline-stages", id, ...(position !== undefined ? { meta: { position } } : {}) },
+      },
+    });
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-19T23:30:00Z"));
+      pipelineStageRepository.findKind.mockImplementation(async ({ id }: { id: string }) => KINDS[id] ?? null);
+      repository.create.mockResolvedValue(undefined);
+      repository.put.mockResolvedValue(undefined);
+      repository.patch.mockResolvedValue(undefined);
+      repository.findById.mockResolvedValue(MOCK_OPPORTUNITY as any);
+      jsonApiService.buildSingle.mockReturnValue(MOCK_JSONAPI_RESPONSE as any);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("createFromDTO into a won stage sets closed_date to the UTC date", async () => {
+      await service.createFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          attributes: { name: "n" },
+          relationships: stageRelationship(WON),
+        },
+      });
+
+      expect(repository.findCloseState).not.toHaveBeenCalled();
+      expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ closed_date: "2026-12-19" }));
+    });
+
+    it("createFromDTO into an open stage drops the closed_date the DTO sends", async () => {
+      await service.createFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          attributes: { name: "n", closed_date: "2026-01-05" },
+          relationships: stageRelationship(OPEN),
+        },
+      });
+
+      expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ closed_date: null }));
+    });
+
+    it("putFromDTO of a won opportunity in the same stage, without closed_date, keeps the stored date", async () => {
+      repository.findCloseState.mockResolvedValue({
+        stageId: WON,
+        kind: "won",
+        closedDate: "2026-02-01",
+        updatedAtDate: "2025-11-03",
+      });
+
+      await service.putFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          attributes: { name: "n" },
+          relationships: stageRelationship(WON),
+        },
+      });
+
+      expect(repository.findCloseState).toHaveBeenCalledWith({ id: TEST_IDS.opportunityId });
+      expect(repository.put).toHaveBeenCalledWith(expect.objectContaining({ closed_date: "2026-02-01" }));
+    });
+
+    it("putFromDTO of a won opportunity with no stored date fills it from updatedAt", async () => {
+      repository.findCloseState.mockResolvedValue({
+        stageId: WON,
+        kind: "won",
+        closedDate: null,
+        updatedAtDate: "2025-11-03",
+      });
+
+      await service.putFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          attributes: { name: "n" },
+          relationships: stageRelationship(WON),
+        },
+      });
+
+      expect(repository.put).toHaveBeenCalledWith(expect.objectContaining({ closed_date: "2025-11-03" }));
+    });
+
+    it("patchFromDTO cross-stage open → lost with a position sets closed_date to the UTC date", async () => {
+      repository.getCurrentPosition.mockResolvedValue({ stageId: OPEN, position: 2 });
+      repository.findCloseState.mockResolvedValue({
+        stageId: OPEN,
+        kind: "open",
+        closedDate: null,
+        updatedAtDate: "2025-11-03",
+      });
+
+      await service.patchFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          relationships: stageRelationship(LOST, 1),
+        },
+      });
+
+      expect(repository.patch).toHaveBeenCalledWith(expect.objectContaining({ closed_date: "2026-12-19" }));
+    });
+
+    it("patchFromDTO same-stage reorder writes no closed_date", async () => {
+      repository.getCurrentPosition.mockResolvedValue({ stageId: WON, position: 3 });
+      repository.findCloseState.mockResolvedValue({
+        stageId: WON,
+        kind: "won",
+        closedDate: null,
+        updatedAtDate: "2025-11-03",
+      });
+
+      await service.patchFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          attributes: { closed_date: "2026-03-01" },
+          relationships: stageRelationship(WON, 1),
+        },
+      });
+
+      expect(repository.patch).toHaveBeenCalledTimes(1);
+      expect(repository.patch.mock.calls[0][0]).not.toHaveProperty("closed_date");
+    });
+
+    it("patchFromDTO without position or stage on a closed opportunity with no stored date fills it from updatedAt", async () => {
+      repository.findCloseState.mockResolvedValue({
+        stageId: LOST,
+        kind: "lost",
+        closedDate: null,
+        updatedAtDate: "2025-11-03",
+      });
+
+      await service.patchFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          attributes: { name: "renamed" },
+        },
+      });
+
+      expect(repository.patch).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "renamed", closed_date: "2025-11-03" }),
+      );
+    });
+
+    it("patchFromDTO without position moving to an open stage clears closed_date", async () => {
+      repository.findCloseState.mockResolvedValue({
+        stageId: WON,
+        kind: "won",
+        closedDate: "2026-02-01",
+        updatedAtDate: "2025-11-03",
+      });
+
+      await service.patchFromDTO({
+        data: {
+          id: TEST_IDS.opportunityId,
+          type: "opportunities",
+          relationships: stageRelationship(OPEN),
+        },
+      });
+
+      expect(repository.patch).toHaveBeenCalledWith(
+        expect.objectContaining({ pipelineStage: OPEN, closed_date: null }),
+      );
     });
   });
 });
