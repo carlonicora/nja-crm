@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/carlonicora/nja-crm/compare/v1.1.1...v1.2.0) (2026-12-20)
+
+### 🚀 Features
+
+* an opportunity keeps its close date: every create, put and patch sets it to today when the opportunity enters a won or lost stage or moves between won and lost, keeps the stored one on any other write in the same closed stage (filling it from the last update date when empty), takes a date the request sends, and clears it in an open stage; a stage flagged both won and lost counts as won ([6e66312](https://github.com/carlonicora/nja-crm/commit/6e6631225733f2c1d0780e12a44a19cfa0369240))
+
 ## [1.1.1](https://github.com/carlonicora/nja-crm/compare/v1.1.0...v1.1.1) (2026-12-19)
 
 ### 🚨 Tests
