@@ -8,7 +8,7 @@ A CRM for apps built on `@carlonicora/nestjs-neo4jsonapi` and `@carlonicora/next
 
 | Requirement | Version or note |
 |---|---|
-| `@carlonicora/nestjs-neo4jsonapi` | 8.48.0 or later |
+| `@carlonicora/nestjs-neo4jsonapi` | 8.59.0 or later |
 | `@carlonicora/nextjs-jsonapi` | 6.55.0 or later |
 | Neo4j | the library already needs it. Accounts and persons store a name embedding, so the library's embedder must be configured |
 | S3 | account and person images are read through the library's S3 module |
@@ -21,7 +21,7 @@ The package has no `dependencies`. Every peer is optional: an app installs the p
 
 | Package | Range | Half |
 |---|---|---|
-| `@carlonicora/nestjs-neo4jsonapi` | `^8.48.0` | API |
+| `@carlonicora/nestjs-neo4jsonapi` | `^8.59.0` | API |
 | `@carlonicora/nextjs-jsonapi` | `^6.55.0` | Web |
 | `@dnd-kit/core` | `^6.3.1` | Web |
 | `@hookform/resolvers` | `^7.0.6` | Web |
