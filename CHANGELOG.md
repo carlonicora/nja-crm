@@ -1,3 +1,9 @@
+## [1.2.2](https://github.com/carlonicora/nja-crm/compare/v1.2.1...v1.2.2) (2026-12-21)
+
+### 📚 Documentation
+
+* the README asks for @carlonicora/nestjs-neo4jsonapi 8.59.0 or later, as package.json does ([2b3c2c8](https://github.com/carlonicora/nja-crm/commit/2b3c2c82aacc2ba848b68bce34e4c5873db6fe7f))
+
 ## [1.2.1](https://github.com/carlonicora/nja-crm/compare/v1.2.0...v1.2.1) (2026-12-21)
 
 ### 🐛 Bug Fixes
