@@ -111,8 +111,8 @@ export class AccountRepository extends CrmRepository<Account> {
 
     query.query += `
       {CURSOR}
-      ${this.buildReturnStatement()}
     `;
+    this.appendReturnStatement(query);
 
     return this.neo4j.readMany(query);
   }

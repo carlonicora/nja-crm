@@ -82,7 +82,6 @@ export class OpportunityRepository extends CrmRepository<Opportunity> {
       )
       WITH ${opportunityMeta.nodeName}
       ${fragment ? fragment.cypher : ""}
-      ${this.composeReturnStatement(fragment ? ["effective_value"] : [])}
     `;
 
     query.queryParams = {
@@ -91,6 +90,9 @@ export class OpportunityRepository extends CrmRepository<Opportunity> {
       pipelineId: params.pipelineId,
       oneMonthAgo: oneMonthAgo.toISOString(),
     };
+    this.appendReturnStatement(query, undefined, {
+      returnStatement: this.composeReturnStatement(fragment ? ["effective_value"] : []),
+    });
 
     return this.neo4j.readMany(query);
   }
