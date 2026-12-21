@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/carlonicora/nja-crm/compare/v1.2.0...v1.2.1) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* the account and opportunity repositories' custom reads append their return statement through appendReturnStatement, so its parameters are always bound with it, and the opportunity pipeline read keeps carrying effective_value; requires @carlonicora/nestjs-neo4jsonapi 8.59.0 or later ([118fb0a](https://github.com/carlonicora/nja-crm/commit/118fb0a34194650f2f7dc05b0a91dbedf5ed2b51))
+
 ## [1.2.0](https://github.com/carlonicora/nja-crm/compare/v1.1.1...v1.2.0) (2026-12-20)
 
 ### 🚀 Features
